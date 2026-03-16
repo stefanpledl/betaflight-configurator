@@ -53,23 +53,29 @@ export function isIOS() {
     return false;
 }
 
+export function isNative() {
+    return Capacitor.isNativePlatform();
+}
+
 export function checkCompatibility() {
     const hasSerialSupport = checkSerialSupport();
     const hasBluetoothSupport = checkBluetoothSupport();
     const hasUsbSupport = checkUsbSupport();
     const isChromium = isChromiumBrowser();
 
-    const isNative = Capacitor.isNativePlatform();
+    const isNativePlatform = Capacitor.isNativePlatform();
 
     // Check if running in a test environment
     const isTestEnvironment =
         typeof process !== "undefined" && (process.env.NODE_ENV === "test" || process.env.JEST_WORKER_ID !== undefined);
 
     const compatible =
-        isTestEnvironment || isNative || (isChromium && (hasSerialSupport || hasBluetoothSupport || hasUsbSupport));
+        isTestEnvironment ||
+        isNativePlatform ||
+        (isChromium && (hasSerialSupport || hasBluetoothSupport || hasUsbSupport));
 
     console.log("User Agent: ", navigator.userAgentData);
-    console.log("Native: ", isNative);
+    console.log("Native: ", isNativePlatform);
     console.log("Chromium: ", isChromium);
     console.log("Serial: ", hasSerialSupport);
     console.log("Bluetooth: ", hasBluetoothSupport);
@@ -146,7 +152,7 @@ export function checkBluetoothSupport() {
     } else if (navigator.bluetooth) {
         result = true;
     } else if (isIOS()) {
-        // Not implemented yet
+        result = true;
     }
     return result;
 }
